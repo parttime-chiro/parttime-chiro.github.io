@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中午吃什麼？</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #F5F4F0;
+    color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .form-wrap {
+    max-width: 560px;
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+    color: #1a1a1a;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-size: 13px;
+    color: #666;
+    font-weight: 500;
+    margin: 0 0 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    cursor: pointer;
+    background: #fff;
+    color: #333;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: #aaa; background: #f5f5f5; }
+
+  .chip.selected {
+    background: #EEEDFE;
+    border-color: #AFA9EC;
+    color: #3C3489;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-label {
+    font-size: 13px;
+    color: #666;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: #333;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    cursor: pointer;
+  }
+
+  select:focus { outline: none; border-color: #AFA9EC; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .slider-label {
+    font-size: 13px;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: #ddd;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #534AB7;
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 48px;
+    text-align: right;
+    color: #333;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e8e8e8;
+    margin: 1.5rem 0;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #534AB7;
+    color: #EEEDFE;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: opacity 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  .btn-random {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #333;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s;
+  }
+
+  .btn-random:hover { background: #f5f5f5; }
+
+  .result-box {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  .result-label {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .result-name {
+    font-size: 28px;
+    font-weight: 500;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+  }
+
+  .result-reason {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="form-wrap">
+  <h1>中午吃什麼？</h1>
+  <p class="subtitle">填完表單，讓我幫你決定</p>
+
+  <p class="section-label">今天想吃什麼類型？</p>
+  <div class="chip-group" id="cuisine">
+    <span class="chip" data-val="台灣料理">台灣料理</span>
+    <span class="chip" data-val="日式">日式</span>
+    <span class="chip" data-val="韓式">韓式</span>
+    <span class="chip" data-val="中式">中式</span>
+    <span class="chip" data-val="西式">西式</span>
+    <span class="chip" data-val="泰式">泰式</span>
+    <span class="chip" data-val="隨便">隨便都好</span>
+  </div>
+
+  <p class="section-label">用餐方式</p>
+  <div class="chip-group" id="method">
+    <span class="chip" data-val="外出用餐">外出用餐</span>
+    <span class="chip" data-val="外帶回來吃">外帶回來吃</span>
+    <span class="chip" data-val="叫外送">叫外送</span>
+    <span class="chip" data-val="自己煮">自己煮</span>
+  </div>
+
+  <div class="row">
+    <div>
+      <p class="field-label">預算</p>
+      <select id="budget">
+        <option value="">不限</option>
+        <option value="100">100 元以下</option>
+        <option value="150">100–150 元</option>
+        <option value="200">150–200 元</option>
+        <option value="300">200–300 元</option>
+        <option value="500">我是有錢人！</option>
+      </select>
+    </div>
+    <div>
+      <p class="field-label">用餐時間</p>
+      <select id="time">
+        <option value="">不限</option>
+        <option value="快">15 分鐘內（快）</option>
+        <option value="普通">30 分鐘內</option>
+        <option value="慢">慢慢吃沒關係</option>
+      </select>
+    </div>
+  </div>
+
+  <p class="section-label">現在有多餓？</p>
+  <div class="slider-row">
+    <span class="slider-label">不太餓</span>
+    <input type="range" min="1" max="5" value="3" step="1" id="hunger">
+    <span class="slider-label">超級餓</span>
+    <span class="slider-val" id="hunger-out">3 / 5</span>
+  </div>
+
+  <p class="section-label">特殊需求（可複選）</p>
+  <div class="chip-group" id="special">
+    <span class="chip" data-val="不辣">不辣</span>
+    <span class="chip" data-val="少油">少油</span>
+    <span class="chip" data-val="低卡">低卡</span>
+    <span class="chip" data-val="高蛋白">高蛋白</span>
+    <span class="chip" data-val="有湯">有湯</span>
+    <span class="chip" data-val="無麩質">無麩質</span>
+    <span class="chip" data-val="沒特別需求">沒特別需求</span>
+  </div>
+
+  <button class="btn-primary" onclick="decide()">幫我決定！</button>
+  <button class="btn-random" onclick="randomPick()">🎲 隨機給我一個</button>
+
+  <div class="result-box" id="result-box">
+    <p class="result-label" id="result-label"></p>
+    <p class="result-name" id="result-name"></p>
+    <p class="result-reason" id="result-reason"></p>
+  </div>
+</div>
+
+<script>
+const menus = {
+  "台灣料理": ["滷肉飯", "雞腿飯", "排骨飯", "爌肉飯", "蚵仔麵線", "牛肉麵", "虱目魚粥", "蛋炒飯"],
+  "日式": ["拉麵", "丼飯", "壽司", "烏龍麵", "定食", "咖哩飯", "豚骨拉麵"],
+  "韓式": ["石鍋拌飯", "部隊鍋", "韓式炸雞", "辣炒年糕", "豆腐鍋", "韓式豬肉飯"],
+  "中式": ["蛋炒飯", "麻婆豆腐", "水餃", "小籠包", "蛋花湯麵", "叉燒飯"],
+  "西式": ["義大利麵", "漢堡", "三明治", "沙拉", "披薩", "焗烤飯"],
+  "泰式": ["打拋豬飯", "泰式炒河粉", "綠咖哩飯", "酸辣蝦湯麵", "泰式打拋雞"],
+  "早午餐": ["夢食堂", "麥味登", "Uber 找找"],
+  "隨便": ["滷肉飯", "拉麵", "韓式炸雞", "義大利麵", "打拋豬飯", "雞腿飯", "壽司", "牛肉麵","夢食堂", "麥味登",]
+};
+
+function getSelected(groupId) {
+  return [...document.querySelectorAll('#' + groupId + ' .chip.selected')].map(c => c.dataset.val);
+}
+
+document.querySelectorAll('#cuisine .chip, #special .chip').forEach(c => {
+  c.addEventListener('click', () => c.classList.toggle('selected'));
+});
+
+document.querySelectorAll('#method .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#method .chip').forEach(o => o.classList.remove('selected'));
+    c.classList.add('selected');
+  });
+});
+
+document.getElementById('hunger').addEventListener('input', function() {
+  document.getElementById('hunger-out').textContent = this.value + ' / 5';
+});
+
+function pickFood(cuisine) {
+  const list = menus[cuisine] || menus["隨便"];
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function decide() {
+  const cuisines = getSelected('cuisine');
+  const methods = getSelected('method');
+  const specials = getSelected('special');
+  const budget = document.getElementById('budget').value;
+  const time = document.getElementById('time').value;
+  const hunger = document.getElementById('hunger').value;
+
+  const cuisine = cuisines.length ? cuisines[Math.floor(Math.random() * cuisines.length)] : '隨便';
+  const food = pickFood(cuisine);
+
+  let reasons = [];
+  if (cuisine && cuisine !== '隨便') reasons.push('你偏好' + cuisine);
+  if (methods.length) reasons.push(methods[0] + '最方便');
+  if (budget) reasons.push(budget === '500' ? '你是有錢人' : '預算在 ' + budget + ' 元內');
+  if (time === '快') reasons.push('時間緊迫');
+  if (hunger >= 4) reasons.push('你很餓，要吃飽一點');
+  if (specials.length && !specials.includes('沒特別需求')) reasons.push(specials.join('、'));
+
+  showResult(food, cuisine !== '隨便' ? cuisine : '綜合推薦', reasons.length ? '根據你的條件：' + reasons.join('，') + '。' : '今天就吃這個吧！');
+}
+
+function randomPick() {
+  const all = Object.values(menus).flat();
+  const food = all[Math.floor(Math.random() * all.length)];
+  showResult(food, '隨機推薦', '反正吃什麼都好，今天就這樣決定！');
+}
+
+function showResult(name, label, reason) {
+  const box = document.getElementById('result-box');
+  document.getElementById('result-label').textContent = label;
+  document.getElementById('result-name').textContent = '🍽 ' + name;
+  document.getElementById('result-reason').textContent = reason;
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>
